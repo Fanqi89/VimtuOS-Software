@@ -1,0 +1,151 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/Fanqi89/VimtuOS-Software/main/schema/package.schema.json",
+  "title": "VimtuOS-Software 贡献侧清单 package.json",
+  "description": "唯一字段真源。tools/verify_package.py 直接读取本文件的 pattern / required / x-* 规则，禁止在脚本里另写一套正则。路径固定：packages/<包名首字母小写>/<包名>/<版本>/package.json。",
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^_": { "description": "以下划线开头的键是给人看的注释/UNVERIFIED 标注，不进 Packages、不参与校验。" }
+  },
+  "required": [
+    "name", "version", "arch", "type", "status",
+    "depends", "conflicts", "provides", "replaces",
+    "section", "summary", "description",
+    "manifest", "files", "asset", "source_commit"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,62}$",
+      "description": "主仓 vp_name_ok()：首字符 [A-Za-z0-9]，其余 [A-Za-z0-9._+-]，长度 ≤63。中文不能当包名。"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9.+~:_-]{0,32}$",
+      "description": "dpkg 语义，长度 ≤33（主仓 tools/vpm_build.py 正则）。"
+    },
+    "arch": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,15}$",
+      "description": "长度 ≤16；VimtuOS 实际使用 vimtu64。"
+    },
+    "type": {
+      "const": "native",
+      "description": "自家生态固定 native；linux/windows 归主仓另外两类源，不属于本仓库。"
+    },
+    "status": {
+      "enum": ["TEMPLATE", "active"],
+      "description": "TEMPLATE = 模板/占位，校验结构但标 UNVERIFIED，不进 Packages；active = 哈希已实测，才进索引。"
+    },
+    "depends": { "$ref": "#/definitions/relList" },
+    "conflicts": { "$ref": "#/definitions/relList" },
+    "provides": { "$ref": "#/definitions/relList" },
+    "replaces": { "$ref": "#/definitions/relList" },
+    "section": { "type": "string", "maxLength": 32, "description": "默认 misc；对应 Packages 的 Section。" },
+    "summary": { "type": "string", "maxLength": 80, "description": "单行；中文显示名写这里（icontains 按 UTF-8 字节子串匹配）。" },
+    "description": { "type": "string", "maxLength": 256, "description": "单行；换行会被折叠成空格。" },
+    "source": { "type": "string", "maxLength": 128, "description": "可选；对应 Packages 的 Source。" },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["display", "exec", "icon"],
+      "properties": {
+        "display": { "type": "string", "maxLength": 80 },
+        "exec": { "type": "string", "maxLength": 128, "description": "包内绝对路径；可指向 .vap64，内核按魔数分派。" },
+        "icon": { "type": "string", "maxLength": 64, "description": "图标名字符串（主仓 Manifest-Icon），不是图片路径。" }
+      }
+    },
+    "files": {
+      "type": "array",
+      "description": "逐文件清单。不进 Packages；对应 .vpm 包内 control 的 File: 行，用于逐文件 SHA-256 校验。内容不限格式，可为 ELF / .vap64 / 数据文件。",
+      "items": { "$ref": "#/definitions/fileEntry" }
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tag", "filename", "size", "sha256", "url"],
+      "properties": {
+        "tag": { "type": "string", "pattern": "^([A-Za-z0-9][A-Za-z0-9._-]*|<release-tag>)$", "description": "具体 Release tag；禁止 latest。" },
+        "filename": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]*\\.vpm$", "description": "必须逐字等于 <name>_<version>_<arch>.vpm。" },
+        "size": { "type": "integer", "minimum": 0, "description": "实测字节数。TEMPLATE 下 0 表示未填（UNVERIFIED），不是实测值。" },
+        "sha256": { "type": "string", "pattern": "^([0-9a-f]{64}|<64 位 hex>)$", "description": "实测小写 hex；active 时禁止占位、禁止全 0 / 全 f / 全同字符。" },
+        "url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/[^/]+/[^/]+/releases/download/[^/]+/[^/]+$",
+          "description": "不可变直链，钉具体 tag + 附件名。禁止 latest、禁止指向 main 分支的 raw 地址。"
+        }
+      }
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|<40 位 hex>)$",
+      "description": "该清单进入本仓库的 commit sha；审核用，不进 Packages。"
+    }
+  },
+  "definitions": {
+    "relList": {
+      "type": "array",
+      "maxItems": 32,
+      "items": { "type": "string", "maxLength": 128 }
+    },
+    "fileEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "mode"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]*(/[A-Za-z0-9][A-Za-z0-9._+-]*)*$",
+          "description": "相对路径：无前导 /、无空格、无 ..、整条 <128 字节、单段 ≤31 字节。"
+        },
+        "mode": { "type": "string", "pattern": "^0[0-7]{3}$" },
+        "src": { "type": "string", "description": "宿主侧文件路径（打包用，不进 Packages）。" },
+        "content": { "type": "string", "description": "内联文本（打包用，不进 Packages）。" },
+        "sha256": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64}|<64 位 hex>)$",
+          "description": "可选；贡献侧可留空由打包器计算，active 清单若填写必须是实测值。"
+        },
+        "size": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "x-vpm-mapping": {
+    "_comment": "package.json → Packages(Debian stanza) 的唯一映射表。tools/build_packages.py 按此输出，禁止另造字段。",
+    "name": "Package",
+    "version": "Version",
+    "arch": "Architecture",
+    "type": "Type",
+    "section": "Section",
+    "summary": "Summary",
+    "description": "Description",
+    "depends": "Depends",
+    "conflicts": "Conflicts",
+    "provides": "Provides",
+    "replaces": "Replaces",
+    "source": "Source",
+    "manifest.display": "Manifest-Display",
+    "manifest.exec": "Manifest-Exec",
+    "manifest.icon": "Manifest-Icon",
+    "asset.filename": "Filename",
+    "asset.size": "Size",
+    "asset.sha256": "SHA256",
+    "source_commit": null,
+    "files": null,
+    "status": null,
+    "asset.tag": null,
+    "asset.url": null,
+    "stanzaOrder": "Package 升序 → Version 降序 → Filename 升序",
+    "stanzaSeparator": "空行",
+    "listJoin": ", "
+  },
+  "x-spec-translation": {
+    "_comment": "本仓库选定『翻译层』：spec.json 不是 package.json 的同名副本。",
+    "reason": "主仓 tools/vpm_build.py --spec 要求顶层 {\"packages\":[...]} 数组，贡献侧清单是单包对象。",
+    "drop": ["status", "asset", "source_commit"],
+    "wrap": "packages",
+    "sameNameFields": ["name", "version", "arch", "type", "section", "summary", "description", "depends", "conflicts", "provides", "replaces", "source", "manifest", "files"],
+    "rule": "同名字段必须逐项相等；validate.yml 负向对照会比对模板目录里的两份文件。禁止两套字段漂移。"
+  }
+}
