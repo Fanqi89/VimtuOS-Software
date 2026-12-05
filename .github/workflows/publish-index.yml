@@ -1,0 +1,52 @@
+name: publish-index
+
+# 合入 main 后：由 CI 重生成 Packages 并 commit 回 main。
+# 人工与 Agent 禁改 Packages（README 0.4）；本 workflow 是它的唯一写入者。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/**'
+      - 'schema/**'
+      - 'tools/**'
+      # 故意不含 Packages：本 workflow 自己写它，避免自触发循环
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  regen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 1. 全量校验（含目录散列与重名）
+        run: python3 tools/verify_package.py --all
+
+      - name: 2. 重生成 Packages
+        run: python3 tools/build_packages.py --out Packages
+
+      - name: 3. 有变化才提交（[skip ci] 防自触发）
+        run: |
+          set -e
+          if git ls-files --error-unmatch Packages >/dev/null 2>&1 && git diff --quiet -- Packages; then
+            echo "Packages 无变化，不提交"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Packages
+          git commit -m "chore(index): regenerate Packages from package.json [skip ci]"
+          git push
+          echo "Packages 已由 CI 生成并入库"
+
+      - name: 4. 索引摘要（不写假哈希）
+        run: |
+          echo "--- 生成的 stanza 数 ---"
+          grep -c '^Package:' Packages || true
+          echo "--- 头部 ---"
+          head -n 6 Packages
