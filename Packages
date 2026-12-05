@@ -1,0 +1,4 @@
+# VimtuOS-Software 源索引
+# 本文件由 tools/build_packages.py 从 packages/**/package.json 生成；人工与 Agent 禁改。
+# 格式：Debian 风格纯文本 stanza，空行分隔；客户端拼 <url>/Packages 拉取。
+# 包体不在此文件中，按 Filename 拼 <url>/<Filename> 下载， integrity 靠 SHA256。
