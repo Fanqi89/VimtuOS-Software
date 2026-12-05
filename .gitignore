@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# 包体永不进 git（README 0.4 硬约束）：实体层是 Release 附件
+*.vpm
+*.deb
+*.exe
+*.vap
+*.vap64
+pkgs/
+build64/
