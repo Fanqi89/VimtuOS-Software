@@ -1,0 +1,116 @@
+name: validate
+
+# PR 触发：结构校验 + 索引干跑 + 三条负向对照（坏数据必须被拦下）
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/**'
+      - 'schema/**'
+      - 'tools/**'
+      - 'CONTRIBUTING.md'
+      - 'SECURITY.md'
+      - 'README.md'
+      - '.github/workflows/validate.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 1. 校验全部贡献侧清单
+        run: python3 tools/verify_package.py --all
+
+      - name: 2. 干跑索引生成（只算不写）
+        run: python3 tools/build_packages.py --check
+
+      - name: 3. 同名字段一致性（spec.json ↔ package.json 禁止漂移）
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          base = "packages/g/greet-app/1.2.0"
+          p = json.load(open(base + "/package.json", encoding="utf-8"))
+          s = json.load(open(base + "/spec.json", encoding="utf-8"))
+          if not isinstance(s.get("packages"), list) or len(s["packages"]) != 1:
+              sys.exit("spec.json 顶层必须是 {\"packages\":[单包]}")
+          q = s["packages"][0]
+          same = ["name","version","arch","type","section","summary","description",
+                  "depends","conflicts","provides","replaces","source","manifest","files"]
+          bad = [k for k in same if p.get(k) != q.get(k)]
+          if bad:
+              sys.exit("同名字段漂移：%s" % bad)
+          drop = [k for k in ("status","asset","source_commit") if k in q]
+          if drop:
+              sys.exit("spec.json 不该带贡献侧字段：%s" % drop)
+          print("OK  spec.json 与 package.json 同名字段逐项相等")
+          PY
+
+      - name: 4. 负向对照 A · 坏 sha256 必须被 verify 拦下
+        run: |
+          set -e
+          tmp=$(mktemp -d)
+          cp packages/g/greet-app/1.2.0/package.json "$tmp/package.json"
+          python3 - "$tmp/package.json" <<'PY'
+          import json, sys
+          p = sys.argv[1]
+          d = json.load(open(p, encoding="utf-8"))
+          d["status"] = "active"
+          d["asset"]["sha256"] = "0" * 64
+          d["asset"]["size"] = 1234
+          d["asset"]["tag"] = "v2026.12.02"
+          d["asset"]["url"] = "https://github.com/Fanqi89/VimtuOS-Software/releases/download/v2026.12.02/greet-app_1.2.0_vimtu64.vpm"
+          d["source_commit"] = "a" * 40
+          json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+          PY
+          if python3 tools/verify_package.py --file "$tmp/package.json"; then
+            echo "负向对照 A 失败：全 0 假哈希被放过"
+            exit 1
+          fi
+          echo "OK  负向对照 A：坏哈希被拦截"
+
+      - name: 5. 负向对照 B · active + 占位哈希必须被索引生成拦下
+        run: |
+          set -e
+          tmp=$(mktemp -d)
+          mkdir -p "$tmp/g/greet-app/1.2.0"
+          python3 - "$tmp/g/greet-app/1.2.0/package.json" <<'PY'
+          import json, sys
+          d = json.load(open("packages/g/greet-app/1.2.0/package.json", encoding="utf-8"))
+          d["status"] = "active"
+          d["asset"]["sha256"] = "<64 位 hex>"
+          d["asset"]["size"] = 0
+          json.dump(d, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+          PY
+          if python3 tools/build_packages.py --packages-dir "$tmp" --check; then
+            echo "负向对照 B 失败：占位哈希被写进索引"
+            exit 1
+          fi
+          echo "OK  负向对照 B：占位哈希被拦截"
+
+      - name: 6. 负向对照 C · 清单路径越权必须被拦下
+        run: |
+          set -e
+          tmp=$(mktemp -d)
+          cp packages/g/greet-app/1.2.0/package.json "$tmp/package.json"
+          python3 - "$tmp/package.json" <<'PY'
+          import json, sys
+          p = sys.argv[1]
+          d = json.load(open(p, encoding="utf-8"))
+          d["files"][0]["path"] = "../../etc/passwd"
+          json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+          PY
+          if python3 tools/verify_package.py --file "$tmp/package.json"; then
+            echo "负向对照 C 失败：.. 越权路径被放过"
+            exit 1
+          fi
+          echo "OK  负向对照 C：路径越权被拦截"
+
+      - name: 7. 结论
+        run: echo "validate PASS：结构 / 字段一致性 / 三条负向对照全部通过"
