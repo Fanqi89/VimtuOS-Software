@@ -1,0 +1,45 @@
+{
+  "name": "greet-app",
+  "version": "1.2.0",
+  "arch": "vimtu64",
+  "type": "native",
+  "status": "TEMPLATE",
+  "section": "utils",
+  "summary": "Greeter 示例（模板，未上架）",
+  "description": "VimtuOS-Software 的结构示例清单；哈希与 size 均为占位，标注 UNVERIFIED，不进 Packages。",
+  "source": "",
+  "depends": [],
+  "conflicts": [],
+  "provides": [],
+  "replaces": [],
+  "manifest": {
+    "display": "Greeter",
+    "exec": "",
+    "icon": "terminal"
+  },
+  "files": [
+    {
+      "path": "usr/share/greet-app/greet.txt",
+      "mode": "0644",
+      "content": "Hello VimtuOS from VimtuOS-Software.\n"
+    }
+  ],
+  "asset": {
+    "tag": "<release-tag>",
+    "filename": "greet-app_1.2.0_vimtu64.vpm",
+    "size": 0,
+    "sha256": "<64 位 hex>",
+    "url": "https://github.com/Fanqi89/VimtuOS-Software/releases/download/<release-tag>/greet-app_1.2.0_vimtu64.vpm"
+  },
+  "source_commit": "<40 位 hex>",
+  "_UNVERIFIED": [
+    "asset.tag：未发布 Release，占位",
+    "asset.size：0 表示未填，不是实测字节数",
+    "asset.sha256：占位，禁止写成已验证",
+    "source_commit：合入后补 40 位 commit sha",
+    "manifest.exec 留空：模板只含一个数据文件，未含可执行本体；正式投稿须指向 ELF 或 .vap64",
+    "files[0].content 是内联文本，仅用于让 vpm_build.py 能直接跑通并算出真 sha256",
+    "本清单 status=TEMPLATE，build_packages.py 会跳过，不写入 Packages"
+  ],
+  "_HOWTO": "见 CONTRIBUTING.md Step 3~5：本地跑 vpm_build.py 得到实测 size/sha256 → 上传 Release 附件 → 把本文件 status 改为 active 并填实测值。"
+}
