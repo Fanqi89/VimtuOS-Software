@@ -1,0 +1,36 @@
+{
+  "_comment": "主仓 tools/vpm_build.py --spec 的打包输入。顶层必须是 {\"packages\":[...]}。同名字段必须与同目录 package.json 逐项相等（见 schema/package.schema.json 的 x-spec-translation）。",
+  "_UNVERIFIED": [
+    "这是最小可跑模板：只含一个内联数据文件，不含可执行本体，不能当成真正的软件安装",
+    "生成 .vpm 后须把实测 size / sha256 填回 package.json 并把 status 改为 active",
+    "要装真正的 VimtuOS 程序，把 files[] 换成 src 指向编译好的 ELF 或 .vap64，并让 manifest.exec 指向包内路径（示例见 README 0.2.1）"
+  ],
+  "packages": [
+    {
+      "name": "greet-app",
+      "version": "1.2.0",
+      "arch": "vimtu64",
+      "type": "native",
+      "section": "utils",
+      "summary": "Greeter 示例（模板，未上架）",
+      "description": "VimtuOS-Software 的结构示例清单；哈希与 size 均为占位，标注 UNVERIFIED，不进 Packages。",
+      "source": "",
+      "depends": [],
+      "conflicts": [],
+      "provides": [],
+      "replaces": [],
+      "manifest": {
+        "display": "Greeter",
+        "exec": "",
+        "icon": "terminal"
+      },
+      "files": [
+        {
+          "path": "usr/share/greet-app/greet.txt",
+          "mode": "0644",
+          "content": "Hello VimtuOS from VimtuOS-Software.\n"
+        }
+      ]
+    }
+  ]
+}
