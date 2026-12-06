@@ -1,0 +1,45 @@
+{
+  "packages": [
+    {
+      "name": "oneko",
+      "version": "1.0.0",
+      "arch": "vimtu64",
+      "type": "native",
+      "section": "desktop",
+      "summary": "Oneko 桌面宠物 - 跑动的小猫咪",
+      "description": "经典 Oneko 桌宠移植版。小猫会追着鼠标指针跑、跳、爬墙、打瞌睡、舔毛。支持真指针驱动与脚本轨迹两种模式。基于 VimtuOS Wayland 协议，运行在 128x96 画布上。",
+      "depends": [],
+      "conflicts": [],
+      "provides": [],
+      "replaces": [],
+      "manifest": {
+        "display": "Oneko 桌宠",
+        "exec": "/usr/share/oneko/oneko.vap64",
+        "icon": "cat"
+      },
+      "files": [
+        {
+          "path": "usr/share/oneko/oneko.vap64",
+          "mode": "0755",
+          "src": "build/oneko.vap64"
+        },
+        {
+          "path": "etc/oneko.conf",
+          "mode": "0644",
+          "src": "etc/oneko.conf"
+        },
+        {
+          "path": "usr/share/applications/oneko.desktop",
+          "mode": "0644",
+          "content": "[Desktop Entry]\nType=Application\nName=Oneko 桌宠\nComment=Classic Oneko desktop pet\nExec=/usr/share/oneko/oneko.vap64\nIcon=cat\nCategories=Utility;\nTerminal=false\nStartupNotify=false\n"
+        }
+      ],
+      "asset": {
+        "tag": "v1.0.0",
+        "filename": "oneko_1.0.0_vimtu64.vpm",
+        "size": 1833,
+        "sha256": "b9957c9351f814504d3e1fa5cfc07d2dbdb8e452a63d45e5dcc6e34fdf3be217"
+      }
+    }
+  ]
+}
