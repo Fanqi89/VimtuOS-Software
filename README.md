@@ -252,13 +252,18 @@ VimtuOS-Software/
 4. **合入 `main`**：维护者 review；自建与外部提交在此完全同构
 5. **重生成索引**（`publish-index.yml`）：CI 扫描全部清单，按
    `Package 升序 → Version 降序 → Filename 升序` 生成 `Packages` 并 commit 回 `main`
-6. **打 tag + 发 Release**：tag 打在「`Packages` 已重生成」那次 commit 上，
+6. **打「软件-版本」tag + 发该软件专属 Release**：tag 打在「`Packages` 已重生成」那次 commit 上，
    保证 ref 指向的快照中索引与全部清单自洽
 7. **客户端读取**：`vpm` 拉 `<url>/Packages` → 按 `Filename` 下载 `.vpm` → 校验 `SHA256`
    → 逐文件验 `File:` 哈希 → 依赖闭包、拓扑排序、事务与状态登记
 
-**tag 策略**：软件数量较少时按日期打一个（如 `v2026.12.02`），一个 Release 挂多个附件；
-数量增长后再改为每软件独立 tag（如 `greet-app-1.2.0`）。初期不建议建立大量 tag。
+**tag 策略（一 Release 一软件包体）**：**一个 GitHub Release 只对应一个软件**，其唯一附件就是该软件的
+`.vpm` 包体；tag 按「软件名-版本」命名（如 `oneko-1.0.0`、`greet-app-1.2.0`），唯一标识「软件 + 版本」。
+
+**禁止裸版本号 tag**（如 `v1.0.0`）——不同软件同为 `1.0.0` 时会撞名，第二个软件就建不出 tag。
+
+tag 一旦推送即**不移动、不删除**：包体内容有变化就发新版本 tag（如 `oneko-1.0.1`）并新开 Release，
+不在旧 tag 下替换附件（旧附件直链必须永久有效，客户端按 `sha256` 校验，换附件等于毁掉历史引用）。
 
 **包体托管模型（起步采用外链型）**：包体由各发布者自行托管（自身 Release 或任意不可变直链），
 本仓库只收录清单与直链。待生态形成规模后，可对「官方精选」子集补充镜像重传。

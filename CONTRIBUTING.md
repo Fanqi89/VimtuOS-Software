@@ -1,11 +1,17 @@
 # CONTRIBUTING.md · 给 VimtuOS 软件库投稿
 
 本文件是**投稿操作手册**。字段的权威定义见 [`schema/package.schema.json`](schema/package.schema.json)，
-角色与硬约束见 [`README.md` 第 0 节 AGENT CONTRACT](../README.md)。三者冲突时以 README 第 0 节为准。
+角色与硬约束见 [`README.md` 第 0 节 AGENT CONTRACT](README.md)。三者冲突时以 README 第 0 节为准。
 
 ---
 
-## 1. 先记住三层，别放错容器
+## 1. 先记住**三个容器**，别放错容器
+
+> ⚠️ 「三层 / 三层结构」在本仓库是**多义词**，读文档前先分清指的是哪一个：
+> - **三种格式角色** —— `.vap64` 软件本体（≈ ELF 可执行程序）、`vpm` 包管理器（≈ dpkg/apt）、
+>   `.vpm` 分发包（≈ .deb），见 `README.md` 第 **0.2.1** 节「三层关系」。
+> - **三个存放容器**（本节）—— 讲的是「文件放在哪里」，与上面三种格式不是一回事；
+>   同一套说明也在 `README.md` 第 **2** 节「三个容器（不可混淆）」。
 
 | 东西 | 放哪 |
 |---|---|
@@ -13,7 +19,9 @@
 | 源索引 `Packages`（文本） | **不由人写**，`publish-index.yml` 生成后 commit 回 `main` |
 | `.vpm` 包体（二进制） | GitHub **Release 附件**，不进 git、不进 tag |
 
-`tag` 只是给某次 commit 起的名字，不装任何文件。
+`tag` 只是给某次 commit 起的名字，不装任何文件。**一个 Release 只装一个软件的 `.vpm`**，
+tag 按「软件名-版本」命名（如 `oneko-1.0.0`、`greet-app-1.2.0`），不写裸版本号（如 `v1.0.0`）；
+规则见 `README.md` 第 **5** 节「tag 策略」。
 
 ---
 
@@ -52,8 +60,10 @@ sha256sum pkgs/greet-app_1.2.0_vimtu64.vpm
 模板清单里 `<64 位 hex>`、`<40 位 hex>`、`size: 0` 都是占位，标注为 `UNVERIFIED`。
 
 ### Step 4 · 把包体挂到 Release 附件
-发一个 Release（早期按日期打一个 tag 如 `v2026.12.02`，一个 Release 可挂多个附件），
-上传 `.vpm`。GitHub 会给出 `size` 与 `sha256 digest`，与 Step 3 的结果互相核对。
+为本软件**单独**发一个 Release（**一个 Release 只装一个软件包体**），tag 用「软件名-版本」
+（如 `oneko-1.0.0`、`greet-app-1.2.0`），**不要**用裸版本号（如 `v1.0.0`）。
+上传 `.vpm` 作为该 Release 的**唯一**附件。GitHub 会给出 `size` 与 `sha256 digest`，与 Step 3 的结果互相核对。
+tag 推送后不移动、不删除；包体要改就发下一个版本 tag（如 `oneko-1.0.1`），别在旧 tag 下换附件。
 
 **直链必须钉具体 tag + 附件名**，不许用 `latest`、不许指向 `main` 分支的 raw 地址。
 
