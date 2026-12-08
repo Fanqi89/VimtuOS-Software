@@ -243,8 +243,9 @@ VimtuOS-Software/
 
 ## 5. 提交流程（贡献者与 Agent 共同适用）
 
-1. **货先上架**：按 `spec.json` 用 `vpm_build.py` 生成 `.vpm`，上传为某个 Release 的附件
-   （GitHub 自动给出 `size` 与 `sha256 digest`），直链钉具体 tag 与附件名，不用 `latest`
+1. **货先上架**：按 `spec.json` 用 `vpm_build.py` 生成 `.vpm`，先挂到**你自己 fork 的 Release**
+   （或任意不可变直链；GitHub 自动给出 `size` 与 `sha256 digest`），直链钉具体 tag 与附件名，不用 `latest`。
+   合入后由维护者把包体**转存到本仓库该软件的专属 tag Release**，清单直链最终指向本仓库
 2. **提 PR**：在 `packages/<首字母>/<包名>/<版本>/package.json` 新增或更新
 3. **CI 强校验**（`validate.yml`）：schema 必填字段、包名正则、版本/架构正则、重名、
    路径越权（`../` 一律拒）、重算包体 SHA-256、包体 URL 可达性；
@@ -265,10 +266,19 @@ VimtuOS-Software/
 tag 一旦推送即**不移动、不删除**：包体内容有变化就发新版本 tag（如 `oneko-1.0.1`）并新开 Release，
 不在旧 tag 下替换附件（旧附件直链必须永久有效，客户端按 `sha256` 校验，换附件等于毁掉历史引用）。
 
-**包体托管模型（起步采用外链型）**：包体由各发布者自行托管（自身 Release 或任意不可变直链），
-本仓库只收录清单与直链。待生态形成规模后，可对「官方精选」子集补充镜像重传。
-模型参考 winget-pkgs / Scoop bucket / Homebrew formula；Debian / Arch 官方源采用的集中托管型
-不在起步范围。`CONTRIBUTING.md` 须写死此条，避免贡献者误以为需要把二进制交给本仓库。
+**包体托管模型（集中托管：本仓库的 Release 就是货架）**：一个软件对应本仓库一个 Release，
+`.vpm` 包体作为该 Release 的**唯一附件**存在；`.vpm` 只适用于 VimtuOS，**永不进 git 树**。
+
+投稿方向是**别人给我们提交、我们来合并**，不是把货往外推：
+
+1. 外部贡献者 fork 本仓库，把 `.vpm` 先挂在自己 fork 的 Release（或给出任意不可变直链），
+   PR 里**只提交清单**，并在说明里写清包体来源直链、实测 `size` / `sha256`；
+2. 维护者 review 合入后，把包体**下载并转存**到本仓库该软件的专属 tag Release
+   （如 `oneko-1.0.0`），再把清单的 `asset.tag` / `asset.url` 指到本仓库这个 Release；
+3. 客户端最终只从**本仓库**取货：`<url>/Packages` → `<url>/<Filename>` → 校验 `SHA256`。
+
+即：贡献者提供「清单 + 可取的包体来源」，**最终托管方是本仓库**。
+不要把长期外链当作常态——外部链接一旦失效，索引就指向死链，而本仓库的 Release 附件可以一直留着。
 
 ---
 

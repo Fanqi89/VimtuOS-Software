@@ -59,10 +59,13 @@ sha256sum pkgs/greet-app_1.2.0_vimtu64.vpm
 **这一步不能跳。** README 0.4 明令禁止编造 sha256 / size。
 模板清单里 `<64 位 hex>`、`<40 位 hex>`、`size: 0` 都是占位，标注为 `UNVERIFIED`。
 
-### Step 4 · 把包体挂到 Release 附件
-为本软件**单独**发一个 Release（**一个 Release 只装一个软件包体**），tag 用「软件名-版本」
+### Step 4 · 把包体挂到自己 fork 的 Release
+先把 `.vpm` 挂到**你自己 fork 的 Release**（或给出任意不可变直链），tag 用「软件名-版本」
 （如 `oneko-1.0.0`、`greet-app-1.2.0`），**不要**用裸版本号（如 `v1.0.0`）。
-上传 `.vpm` 作为该 Release 的**唯一**附件。GitHub 会给出 `size` 与 `sha256 digest`，与 Step 3 的结果互相核对。
+GitHub 会给出 `size` 与 `sha256 digest`，与 Step 3 的结果互相核对。
+
+合入后由**维护者**把包体转存到本仓库该软件的专属 tag Release（一个 Release 只装一个包体），
+清单的 `asset.tag` / `asset.url` 最终指向**本仓库** Release；上游链接只是投稿期的临时来源。
 tag 推送后不移动、不删除；包体要改就发下一个版本 tag（如 `oneko-1.0.1`），别在旧 tag 下换附件。
 
 **直链必须钉具体 tag + 附件名**，不许用 `latest`、不许指向 `main` 分支的 raw 地址。
@@ -138,10 +141,19 @@ python3 tools/package_to_spec.py packages/g/greet-app/1.2.0/package.json
 - ❌ 把「规划中 / 未实现」写成「已实现 / 已取证」
 - ❌ 在本仓库改主仓源码、`type=github` 适配器、`/etc/vpm/sources.list` 或商店 GUI
 
-## 5. 包体托管模型（起步：外链型）
+## 5. 包体托管模型（本仓库的 Release 就是货架）
 
-包体由**发布者自己托管**（自己的 Release 或任意不可变直链），本仓库只收清单与直链。
-不要以为需要把二进制交给本仓库。等生态有规模后，才会对「官方精选」子集补镜像重传。
+一个软件 = 一个 Release；`.vpm` 作为该 Release 的**唯一附件**，`.vpm` 只适用于 VimtuOS，**永不进 git 树**。
+
+**投稿方（你）**：把打好的 `.vpm` 挂到**自己 fork 的 Release**（或任意不可变直链），
+PR 里只改清单，并写清包体来源直链、实测 `size` / `sha256`。
+
+**维护者（合入时）**：合入 PR 后把包体下载并**转存到本仓库该软件的专属 tag Release**，
+把清单的 `asset.tag` / `asset.url` 指到本仓库 Release，再由 CI 重生成 `Packages`。
+客户端最终只从本仓库取货，上游链接仅是投稿期的临时来源。
+
+所以别误解成「本仓库只存外链、二进制由发布者自己长期托管」——**最终托管方是本仓库**；
+但也**永远不要把二进制提交进 git**。
 
 ## 6. 本地先自检再推
 
