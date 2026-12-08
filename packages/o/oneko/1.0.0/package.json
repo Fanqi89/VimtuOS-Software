@@ -10,7 +10,7 @@
   "replaces": [],
   "section": "desktop",
   "summary": "Oneko 桌面宠物 - 跑动的小猫咪",
-  "description": "经典 Oneko 桌宠移植版。小猫会追着鼠标指针跑、跳、爬墙、打瞌睡、舔毛。",
+  "description": "经典 Oneko 桌宠移植版。小猫会追着鼠标指针跑、跳、爬墙、打瞌睡、舔毛。支持真指针驱动与脚本轨迹两种模式。基于 VimtuOS Wayland 协议，运行在 128x96 画布上。",
   "manifest": {
     "display": "Oneko 桌宠",
     "exec": "/usr/share/oneko/oneko.vap64",
@@ -20,30 +20,40 @@
     {
       "path": "usr/share/oneko/oneko.vap64",
       "mode": "0755",
-      "src": "build/oneko.vap64"
+      "src": "build/oneko.vap64",
+      "size": 59,
+      "sha256": "d503d131f723668a2f9a7643ef31d3bd18d4b22e6295fa72f6475469444c8e37"
     },
     {
       "path": "etc/oneko.conf",
       "mode": "0644",
-      "src": "etc/oneko.conf"
+      "src": "etc/oneko.conf",
+      "size": 1117,
+      "sha256": "bf64952548eb0ab4841e13bf9fbce33f4aee3839a8fd58db314b47900c92aa03"
     },
     {
       "path": "usr/share/applications/oneko.desktop",
       "mode": "0644",
-      "content": "[Desktop Entry]\nType=Application\nName=Oneko 桌宠\nComment=Classic Oneko desktop pet\nExec=/usr/share/oneko/oneko.vap64\nIcon=cat\nCategories=Utility;\nTerminal=false\nStartupNotify=false\n"
+      "content": "[Desktop Entry]\nType=Application\nName=Oneko 桌宠\nComment=Classic Oneko desktop pet\nExec=/usr/share/oneko/oneko.vap64\nIcon=cat\nCategories=Utility;\nTerminal=false\nStartupNotify=false\n",
+      "size": 183,
+      "sha256": "9913969c4d649fcc0105f12623b6ed0eb2ca4776baf72f9ca1268a2289bdf72c"
     }
   ],
   "asset": {
-    "tag": "<release-tag>",
+    "tag": "v1.0.0",
     "filename": "oneko_1.0.0_vimtu64.vpm",
-    "size": 0,
-    "sha256": "<64 位 hex>",
-    "url": "https://github.com/Fanqi89/VimtuOS-Software/releases/download/<release-tag>/oneko_1.0.0_vimtu64.vpm"
+    "size": 1833,
+    "sha256": "b9957c9351f814504d3e1fa5cfc07d2dbdb8e452a63d45e5dcc6e34fdf3be217",
+    "url": "https://github.com/Fanqi89/VimtuOS-Software/releases/download/v1.0.0/oneko_1.0.0_vimtu64.vpm"
   },
-  "source_commit": "<40 位 hex>",
+  "source_commit": "d80058602a1f9cddaca0233144cea83e48b39480",
+  "_PROVENANCE": "包体来源：PR #1（贡献者 FanMao-ai，https://github.com/FanMao-ai/VimtuOS-Software Release v1.0.0），由维护者转存到本仓库 Release v1.0.0。下载后已复核：magic VPM64、header_crc32 与 control 文本一致、file_count=3、逐文件 SHA-256 全过、size/sha256 与 Release digest 三方一致。",
   "_UNVERIFIED": [
-    "尚未制作并上传正式 .vpm 包体",
-    "size、sha256、Release tag 和 source_commit 均为占位",
-    "status 为 TEMPLATE，不会进入 Packages"
+    "asset.size=1833 与 asset.sha256=b9957c93… 是本仓库 Release 附件的实测值（非占位）。",
+    "★ 关键缺口：包内 usr/share/oneko/oneko.vap64 只有 59 字节，是占位文本（内容 'VAP64 placeholder - replace with real vap64_pack.py output'），不是 VAP64 可执行体 —— 装得上但跑不起来。",
+    "因此 status 仍为 TEMPLATE，不进 Packages；等真实 oneko.vap64 用主仓 vap64_pack.py 重新打包、换掉 Release 附件后再改 active。",
+    "运行时行为未验证：本仓库不构建、也不运行 VimtuOS 用户程序。",
+    "source_commit = oneko 清单首次进入本仓库的提交 d800586（2026-12-08），不是本次资产变更的提交。",
+    "files[].sha256/size 取自包内 File: 行并经解包实测复核；它们属于 .vpm 内部清单，不进 Packages。"
   ]
 }
